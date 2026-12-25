@@ -14,7 +14,7 @@ p{margin:0}header svg{display:block;width:100%;height:clamp(150px,30vw,270px)}
 main,.in{max-width:1000px;margin:auto}main{padding:26px max(5vw,16px) 36px}
 button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--line);background:none}
 button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 18px}
+#tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin:14px 0 18px}
 #tabs button{font-weight:600;padding:6px 2px}#tabs [aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
 .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px}
 .it{display:grid;grid-template-columns:minmax(0,1fr) 58px;gap:6px}.g .del{padding:0;text-align:center;border-color:transparent;color:var(--soft);font-size:14px}#back{margin-top:22px;padding:0 18px}
@@ -44,7 +44,7 @@ textarea{width:100%;font:16px/1.6 inherit;font-family:inherit;margin-top:14px;pa
 <path d="M440 200h120M465 214h70M480 228h40" stroke="#ffb27d" stroke-width="5" stroke-linecap="round"/>
 <path d="M560 222h110l-16 22h-80Z" fill="#fff"/><path d="M582 204h58v18h-58Z" fill="#ffd49a"/><path d="M612 192h12v12h-12Z" fill="#d9482f"/>
 </svg></header>
-<main><h2>去哪里</h2><div id="tabs"></div><div id="list"></div><button id="back" hidden></button></main>
+<main><h2>去哪里</h2><div id="tabs"></div><p class="hotel" id="hotel"></p><div id="list"></div><button id="back" hidden></button></main>
 <section><div class="in"><h2>排出来的三天</h2><p id="tip"></p><div class="days" id="days"></div><p id="rest"></p>
 <div class="act"><button id="copy">复制，用微信发给我</button><button id="clear">重新挑</button></div><textarea id="out" rows="9" readonly aria-label="可以复制的文字"></textarea></div><p class="in hotel" style="margin-top:16px">写着“现查”的，定下来以后再确认场次和营业时间。</p></section>
 <script>{
@@ -178,7 +178,32 @@ c:[['大树咖啡','所城榕树下的玻璃房'],['汐岸 Shore Coffee','看日
 ["永庆坊","西关老街",[3,2],5],
 ["珠江夜游","坐船看广州塔",[1,4],5],
 ["顺德吃一趟","清晖园、双皮奶，来回要时间",[5,2],5]],
-c:[['前街咖啡','东山口，手冲'],['適檔咖啡','庙前西街'],['大车碌','新河浦一带']],f:[['早茶','点都德或陶陶居'],['惠食佳','米其林一星粤菜'],['双皮奶','顺德民信'],['鱼生','顺德，生食']]}];
+c:[['前街咖啡','东山口，手冲'],['適檔咖啡','庙前西街'],['大车碌','新河浦一带']],f:[['早茶','点都德或陶陶居'],['惠食佳','米其林一星粤菜'],['双皮奶','顺德民信'],['鱼生','顺德，生食']]},
+{n:'珠海东澳岛',h:'住阿丽拉悬崖酒店，三天都在岛上。坐船上岛，大风可能停航，船票要提前买。',a:[["东澳湾码头和渔村","小店、海鲜档，看船进出",[3,0,2,5],0],
+["海关遗址和摩崖石刻","灯塔那边开始，没什么人赶",[3,2],0],
+["烽火台和铳城","清代老炮台，对着海",[3,2],0],
+["码头挑海鲜，找店加工","自己选，现做",[1,4],0],
+["颂钵或冥想","酒店里做，要提前约",[3,0,2,5],1],
+["一起做瑜伽","酒店课程，要提前约",[5,2],1],
+["拍一组照片","悬崖、海、日落都有",[0,3],1],
+["捡贝壳，堆沙子","南沙湾沙滩",[3,0,2,5],1],
+["庙湾线徒步","石刻、铳城、将军石林，慢慢走",[2,3],2],
+["南村环岛线","沿着岛边走",[2,3],2],
+["爬到蜜月阁","1008 级台阶，累，上面看海",[3,2],2],
+["环岛电瓶车","不想走就坐车",[3,0,2,5],2],
+["铳城看日出","要早起，天气好再去",[5,2],2],
+["南沙湾散步","白沙滩，出来吹吹风",[3,0,2,5],2],
+["悬崖泳池边看日落","酒店的日落时间",[1,4],3],
+["醇酒吧","对着海喝一杯",[1,4],3],
+["海堂中餐厅","酒店里慢慢吃一顿",[1,4],3],
+["看星星","岛上灯少，天晴才有",[1,4],3],
+["阳台上看电影","带个平板",[1,4],3],
+["阳台喝茶看海","房间带茶室",[3,0,2,5],4],
+["泡浴缸","看着海发呆",[1,4],4],
+["做 SPA","酒店里，要提前约",[3,0,2,5],4],
+["睡到自然醒","慢慢吃早餐",[5,2],4],
+["看书，各看各的","哪儿也不去",[0,3],4]],
+c:[['酒店大堂吧','看海喝咖啡'],['码头边小店','坐着看船']],f:[['码头海鲜大排档','挑好了现做'],['海盐餐厅','整面落地窗对着海'],['酒店早餐','不赶时间']]}];
 const $=i=>document.getElementById(i);const G=["随便逛逛", "动手做点什么", "走走，吹吹风", "晚上", "什么都不赶", "经典的，不想去就删"];let st={t:0,p:[],m:{},x:[]};
 try{const o=JSON.parse(localStorage.getItem('ny27b'));if(o&&o.p&&o.x)st=o}catch(e){}
 const has=k=>st.p.includes(k),names=(k)=>C[st.t][k].filter((_,i)=>has(st.t+k+i)).map(x=>x[0]);
@@ -195,6 +220,7 @@ function draw(){
  $('tabs').innerHTML=C.map((x,i)=>`<button id="t${i}" data-t="${i}" aria-pressed="${i===st.t}">${x.n}</button>`).join('');
  const card=(k,x,i)=>st.x.includes(st.t+k+i)?'':`<div class="it"><button id="b${k}${i}" data-k="${st.t+k+i}" aria-pressed="${has(st.t+k+i)}"><b>${x[0]}</b><span>${x[1]}</span></button><button class="del" data-x="${st.t+k+i}" aria-label="删掉${x[0]}">删掉</button></div>`;
  const sec=(h,v)=>v?`<h3>${h}</h3><div class="g">${v}</div>`:'';
+ $('hotel').textContent=c.h||'';
  $('list').innerHTML=G.map((h,g)=>sec(h,c.a.map((x,i)=>x[3]===g?card('a',x,i):'').join(''))).join('')+[['c','喝咖啡'],['f','吃什么']].map(([k,h])=>sec(h,c[k].map((x,i)=>card(k,x,i)).join(''))).join('');
  const gone=st.x.filter(k=>+k[0]===st.t).length;$('back').hidden=!gone;$('back').textContent=`找回删掉的 ${gone} 个`;
  $('tip').textContent=any?c.n+'，顺序不固定，点"换时间"可以挪。':'先在上面点几个感兴趣的，不喜欢的直接删掉。';
