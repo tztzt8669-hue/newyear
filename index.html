@@ -28,7 +28,7 @@ section{background:var(--pale);padding:30px max(5vw,16px) 44px}
 .r{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:52px;border-bottom:1px solid var(--line)}
 .r i{font-style:normal;color:var(--soft);font-size:14px}.r em{font-style:normal;color:var(--soft)}
 .r button{font-size:14px;padding:0 10px;border-width:1px}
-.act{display:flex;gap:10px;flex-wrap:wrap}.act button{padding:0 20px;font-weight:600}#copy{background:var(--hot);border-color:var(--hot);color:#fff}
+.act{display:flex;gap:10px;flex-wrap:wrap}.act button{padding:0 20px;font-weight:600}#save{background:var(--hot);border-color:var(--hot);color:#fff}#save:disabled{opacity:.6}
 textarea{width:100%;font:16px/1.6 inherit;font-family:inherit;margin-top:14px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 #rest{color:var(--soft)}
 </style></head><body>
@@ -46,7 +46,7 @@ textarea{width:100%;font:16px/1.6 inherit;font-family:inherit;margin-top:14px;pa
 </svg></header>
 <main><h2>去哪里</h2><div id="tabs"></div><p class="hotel" id="hotel"></p><div id="list"></div><button id="back" hidden></button></main>
 <section><div class="in"><h2>排出来的三天</h2><p id="tip"></p><div class="days" id="days"></div><p id="rest"></p>
-<div class="act"><button id="copy">复制，用微信发给我</button><button id="clear">重新挑</button></div><textarea id="out" rows="9" readonly aria-label="可以复制的文字"></textarea></div><p class="in hotel" style="margin-top:16px">写着“现查”的，定下来以后再确认场次和营业时间。</p></section>
+<p id="msg" role="status">选好了点保存，你选的会发到我邮箱，改主意了可以再存一次。</p><div class="act" style="margin-top:12px"><button id="save">保存，告诉我</button><button id="copy">复制文字</button><button id="clear">重新挑</button></div><textarea id="out" rows="9" readonly aria-label="可以复制的文字"></textarea></div><p class="in hotel" style="margin-top:16px">写着“现查”的，定下来以后再确认场次和营业时间。</p></section>
 <script>{
 // 时段：0 一号下午 1 一号晚上 2 二号上午 3 二号下午 4 二号晚上 5 三号上午
 const S=['下午','晚上','上午','下午','晚上','上午'],D=[['1号 周五',[0,1]],['2号 周六',[2,3,4]],['3号 周日',[5]]],DAY=[3,0,2,5],AM=[2,5,3],EVE=[1,4],HALF=[2,3];
@@ -206,6 +206,18 @@ c:[['前街咖啡','东山口，手冲'],['適檔咖啡','庙前西街'],['大�
 c:[['酒店大堂吧','看海喝咖啡'],['码头边小店','坐着看船']],f:[['码头海鲜大排档','挑好了现做'],['海盐餐厅','整面落地窗对着海'],['酒店早餐','不赶时间']]}];
 const $=i=>document.getElementById(i);const G=["随便逛逛", "动手做点什么", "走走，吹吹风", "晚上", "什么都不赶", "经典的，不想去就删"];let st={t:0,p:[],m:{},x:[]};
 try{const o=JSON.parse(localStorage.getItem('ny27b'));if(o&&o.p&&o.x)st=o}catch(e){}
+// 链接里带着选择：#v1. 后面依次是城市、想去、挪过的时间、删掉的
+const enc=()=>'v1.'+st.t+'.'+st.p.join('-')+'.'+Object.entries(st.m).map(([k,v])=>k+'_'+v).join('-')+'.'+st.x.join('-');
+const okk=k=>{const m=/^(\d)([acf])(\d+)$/.exec(k);return!!(m&&C[m[1]]?.[m[2]]?.[m[3]])};
+function dec(h){const a=h.replace(/^#/,'').split('.');if(a[0]!=='v1'||a.length<5||!C[a[1]])return null;const l=v=>v?v.split('-'):[],p=l(a[2]).filter(okk),m={};
+ for(const e of l(a[3])){const[k,v]=e.split('_');if(p.includes(k)&&k[1]==='a'&&C[k[0]].a[k.slice(2)][2].includes(+v))m[k]=+v}return{t:+a[1],p,m,x:l(a[4]).filter(okk)}}
+const shared=dec(location.hash);if(shared)st=shared;
+async function save(b){const M=$('msg');if(!st.p.length){M.textContent='先挑几个感兴趣的再保存。';return}
+ b.disabled=true;b.textContent='正在保存';let ok=false;
+ const gone=C.map((c,t)=>{const v=st.x.filter(k=>+k[0]===t).map(k=>c[k[1]][k.slice(2)][0]);return v.length?c.n+'：'+v.join('、'):''}).filter(Boolean).join('\n');
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
+ try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:'23c8ad2b-beef-4780-9f10-8268666164f2',subject:'元旦选好了：'+C[st.t].n,from_name:'元旦挑一挑',link:location.origin+location.pathname+'#'+enc(),message:$('out').value+(gone?'\n\n删掉的\n'+gone:'')})});ok=r.ok&&(await r.json()).success===true}catch(e){}
+ clearTimeout(t);b.disabled=false;b.textContent=ok?'再存一次':'保存，告诉我';M.textContent=ok?'保存好了，我能看到你选的了。':'没存上，可能是网络问题。再点一次，或者点"复制文字"发给我。'}
 const has=k=>st.p.includes(k),names=(k)=>C[st.t][k].filter((_,i)=>has(st.t+k+i)).map(x=>x[0]);
 function plan(){
  const a=C[st.t].a.map((x,i)=>({k:st.t+'a'+i,n:x[0],s:x[2]})).filter(x=>has(x.k)),slot=Array(6).fill(null),rest=[];
@@ -236,10 +248,11 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  else if(d.x){st.x.push(d.x);st.p=st.p.filter(x=>x!==d.x);delete st.m[d.x]}
  else if(b.id==='back')st.x=st.x.filter(k=>+k[0]!==st.t);
  else if(b.id==='clear')st={t:st.t,p:[],m:{},x:st.x};
- else if(b.id==='copy'){const o=$('out');if(!o.value){b.textContent='先挑几个再复制';setTimeout(()=>b.textContent='复制，用微信发给我',1800);return}
-  const done=ok=>{b.textContent=ok?'复制好了':'请长按下面的文字复制';setTimeout(()=>b.textContent='复制，用微信发给我',2200)};
+ else if(b.id==='save'){save(b);return}
+ else if(b.id==='copy'){const o=$('out');if(!o.value){b.textContent='先挑几个再复制';setTimeout(()=>b.textContent='复制文字',1800);return}
+  const done=ok=>{b.textContent=ok?'复制好了':'请长按下面的文字复制';setTimeout(()=>b.textContent='复制文字',2200)};
   const old=()=>{o.focus();o.select();try{done(document.execCommand('copy'))}catch(e){done(false)}};
   navigator.clipboard?.writeText?navigator.clipboard.writeText(o.value).then(()=>done(true),old):old();return}
  const id=b.id;draw();if(id)$(id)?.focus({preventScroll:true})});
-const h=window.claude?.hot;h?.snapshot?.(()=>st);h?.ready?h.ready(d=>{if(d?.p&&d.x)st=d;draw()}):draw();
+const h=window.claude?.hot;h?.snapshot?.(()=>st);h?.ready?h.ready(d=>{if(!shared&&d?.p&&d.x)st=d;draw()}):draw();
 }</script></body></html>
