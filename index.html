@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>元旦挑一挑</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c2227);--ink:light-dark(#12343a,#eef6f4);--soft:light-dark(#4b6a6f,#a9c4c6);--sea:#0b6e78;--line:light-dark(#c9dcdd,#2c4d53);--pale:light-dark(#e2f2f1,#143138);--hot:#d9482f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;overflow-x:clip}
+header{background:#ffd49a;color:#12343a}
+header div{padding:28px max(5vw,16px) 0}
+h1{font-size:clamp(34px,7vw,50px);line-height:1.1;margin:0 0 8px}h2{font-size:24px;line-height:1.2;margin:0 0 4px}h3{font-size:17px;margin:22px 0 10px}
+p{margin:0}header svg{display:block;width:100%;height:clamp(150px,30vw,270px)}
+main,.in{max-width:1000px;margin:auto}main{padding:26px max(5vw,16px) 36px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--line);background:none}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 18px}
+#tabs button{font-weight:600;padding:6px 2px}#tabs [aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) 58px;gap:6px}.g .del{padding:0;text-align:center;border-color:transparent;color:var(--soft);font-size:14px}#back{margin-top:22px;padding:0 18px}
+.g button{text-align:start;padding:11px 14px;display:block}.g b{display:block}.g span{color:var(--soft);font-size:14px}
+.g [aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}.g [aria-pressed=true] span{color:#d9f0ef}
+.g [aria-pressed=true] b::after{content:"  想去";color:#ffd49a}
+.hotel{color:var(--soft)}
+section{background:var(--pale);padding:30px max(5vw,16px) 44px}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:24px;margin:18px 0}
+.days h3{margin:0 0 6px;font-size:20px;border-bottom:3px solid var(--sea);padding-bottom:6px}
+.r{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:52px;border-bottom:1px solid var(--line)}
+.r i{font-style:normal;color:var(--soft);font-size:14px}.r em{font-style:normal;color:var(--soft)}
+.r button{font-size:14px;padding:0 10px;border-width:1px}
+.act{display:flex;gap:10px;flex-wrap:wrap}.act button{padding:0 20px;font-weight:600}#copy{background:var(--hot);border-color:var(--hot);color:#fff}
+textarea{width:100%;font:16px/1.6 inherit;font-family:inherit;margin-top:14px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+#rest{color:var(--soft)}
+</style></head><body>
+<header><div class="in"><h1>元旦想做什么</h1><p>点感兴趣的，不喜欢的删掉，日程会自动排好。</p></div>
+<svg viewBox="0 0 1000 270" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#128490"/><stop offset="1" stop-color="#0b5f69"/></linearGradient></defs>
+<circle cx="500" cy="165" r="78" fill="#f0603f"/>
+<path d="M0 175Q150 95 300 165T640 150T1000 135V270H0Z" fill="#f2a878"/>
+<path d="M330 185C325 110 345 55 385 25C392 85 390 140 388 185Z" fill="#12545d"/><path d="M400 185C398 120 405 70 440 45C452 95 450 145 448 185Z" fill="#1b6d77"/>
+<path d="M352 185C350 120 362 70 385 25C392 85 390 140 388 185Z" fill="#0d424a"/>
+<path d="M642 185C654 130 654 105 646 60H664C656 105 656 130 668 185Z" fill="#12545d"/><path d="M654 60V12h3v48Z" fill="#12545d"/>
+<path d="M0 185H1000V270H0Z" fill="url(#s)"/>
+<path d="M440 200h120M465 214h70M480 228h40" stroke="#ffb27d" stroke-width="5" stroke-linecap="round"/>
+<path d="M560 222h110l-16 22h-80Z" fill="#fff"/><path d="M582 204h58v18h-58Z" fill="#ffd49a"/><path d="M612 192h12v12h-12Z" fill="#d9482f"/>
+</svg></header>
+<main><h2>去哪里</h2><div id="tabs"></div><div id="list"></div><button id="back" hidden></button></main>
+<section><div class="in"><h2>排出来的三天</h2><p id="tip"></p><div class="days" id="days"></div><p id="rest"></p>
+<div class="act"><button id="copy">复制，用微信发给我</button><button id="clear">重新挑</button></div><textarea id="out" rows="9" readonly aria-label="可以复制的文字"></textarea></div><p class="in hotel" style="margin-top:16px">写着“现查”的，定下来以后再确认场次和营业时间。</p></section>
+<script>{
+// 时段：0 一号下午 1 一号晚上 2 二号上午 3 二号下午 4 二号晚上 5 三号上午
+const S=['下午','晚上','上午','下午','晚上','上午'],D=[['1号 周五',[0,1]],['2号 周六',[2,3,4]],['3号 周日',[5]]],DAY=[3,0,2,5],AM=[2,5,3],EVE=[1,4],HALF=[2,3];
+const C=[
+{n:'厦门',a:[["麦浪书店","老屋二楼的独立书店",[3,0,2,5],0],
+["不在书店","黄厝海边，书和咖啡",[0,3],0],
+["琥珀书店淘旧书","沙坡尾附近，古旧书",[0,3],0],
+["看个小展","美术馆或画廊，展期现查",[3,0,2,5],0],
+["八市逛菜场","看海鲜，边走边吃",[5,2],0],
+["老城骑楼小巷","没有目的地，走到哪算哪",[3,0,2,5],0],
+["集美学村","老建筑和海，人比岛内少",[2,3],0],
+["逛买手店和唱片店","沙坡尾、大学路一带",[0,3],0],
+["拉坯做陶艺","似汀，陶艺和咖啡在一起",[3,0,2,5],1],
+["做银饰","各做一个，交换",[3,0,2,5],1],
+["漆扇或漆画","福建的老手艺，店现查",[3,0,2,5],1],
+["调一款香","选两种味道带走",[3,0,2,5],1],
+["去八市买菜，找店加工","自己挑海鲜",[1,4],1],
+["帆船出海","香山或五缘湾，看风和天气",[0,3],2],
+["环岛路骑车","沿海骑一段，累了就停",[3,0,2,5],2],
+["黄厝海边散步","比曾厝垵安静",[3,0,2,5],2],
+["山海健康步道","城市上空，走一小段",[3,0,2,5],2],
+["五缘湾湿地看鸟","安静，好走",[5,2],2],
+["早起看日出","岛的东边，观音山一带",[5,2],2],
+["听现场演出","小场地 livehouse，场次现查",[1,4],3],
+["小酒馆坐坐","喝一杯，早点回",[1,4],3],
+["海边看双子塔夜景","慢慢走",[1,4],3],
+["高空海景晚餐","康莱德 54 层",[1,4],3],
+["管风琴音乐会","鼓浪屿，场次现查",[1,4],3],
+["看场电影","累了就去",[1,4],3],
+["酒店睡到自然醒","早餐吃到最后一刻",[5,2],4],
+["泡茶","找个茶馆坐一下午",[0,3],4],
+["酒店下午茶","坐着聊天",[0,3],4],
+["做个按摩或 SPA","走累了就去",[3,0,2,5],4],
+["鼓浪屿散步","老别墅和小巷，半天",[2,3],5],
+["沙坡尾","避风坞和小店",[0,3],5],
+["植物园","多肉区和雨林",[3,2],5]],
+c:[['反正咖啡馆','沙坡尾，舒芙蕾'],['Oneday Jolly','沙坡尾，天台看双子塔'],['海岸线咖啡厅','环岛路，海景'],['野滩二分之一','海边露营咖啡车']],f:[['沙茶面','陈先森或山丽妍'],['阿西虾面','米其林必比登'],['姜母鸭','当地特色'],['海鲜','八市现买现做']]},
+{n:'深圳市区',a:[["旧天堂书店","华侨城创意园，书和唱片",[0,3],0],
+["华侨城创意园北区","安静，有小店和周末市集",[0,3],0],
+["南头古城","老城里的小店和展",[0,3],0],
+["深圳国际美术馆","光明，离市区远",[2,3],0],
+["看个设计展","海上世界一带，展期现查",[3,0,2,5],0],
+["南海意库","老厂房、小店、咖啡",[0,3],0],
+["大芬油画村","看人画画，也能自己画",[3,2],0],
+["蛇口老街","市井小馆子",[3,0,2,5],0],
+["价值工厂","旧工厂，工业风，先查开没开",[0,3],0],
+["一起画张油画","大芬有画室",[3,2],1],
+["做陶艺","拉坯，店现查",[3,0,2,5],1],
+["做戒指","各做一个",[3,0,2,5],1],
+["学调一杯酒","体验课，店现查",[1,4],1],
+["攀岩馆","新手也能玩",[3,0,2,5],1],
+["打羽毛球或网球","出出汗",[3,0,2,5],1],
+["深圳湾看候鸟","冬天正是时候",[0,3],2],
+["海边骑车","深圳湾一段",[3,0,2,5],2],
+["塘朗山或南山爬山","不高，能看城市",[5,2],2],
+["梧桐山艺术小镇","山脚下的小镇，手作店",[2,3],2],
+["去香港走一趟","要提前看证件和签注",[2,3],2],
+["听现场演出","livehouse 或爵士，场次现查",[1,4],3],
+["71 层长吧","高空夜景，小酌",[1,4],3],
+["看脱口秀","场次现查",[1,4],3],
+["海上世界喷泉","附近能吃饭",[1,4],3],
+["人才公园夜景","灯光秀场次等官方公布",[1,4],3],
+["云璟晚餐","莱佛士里，米其林二星，要订位",[1,4],3],
+["看场电影","累了就去",[1,4],3],
+["睡到自然醒","起来慢慢吃早茶",[5,2],4],
+["酒店窗边看海","叫个客房服务",[3,0,2,5],4],
+["按摩","深圳店很多",[3,0,2,5],4],
+["看书喝咖啡","一下午不挪地方",[0,3],4],
+["深圳湾公园","散步等日落",[0,3],5],
+["深圳博物馆","有展，要预约",[3,0,2,5],5]],
+c:[['NewPark Café','海上世界附近'],['Baladé','南海意库'],['花房咖啡','渔人码头，海景']],f:[['潮汕牛肉火锅','八合里'],['椰子鸡','润园四季'],['早茶','慢慢吃'],['日料','酒店里的 Kokoni']]},
+{n:'深圳海边',a:[["大鹏所城小巷","避开正街，走里面",[3,2],0],
+["渔村里走走","官湖、南澳，看人晒鱼",[3,0,2,5],0],
+["找家海边小店坐着","较场尾一带",[3,0,2,5],0],
+["逛南澳海鲜市场","自己挑，找店做",[1,4],0],
+["赶海","看潮汐表，官湖礁石多",[3,0,2,5],1],
+["沙滩堆沙子","幼稚但好玩",[3,0,2,5],1],
+["所城围炉煮茶","冬天有，店现查",[0,3],1],
+["手作体验","较场尾或所城，店现查",[3,2],1],
+["拍一组照片","带个三脚架或拍立得",[0,3],1],
+["官湖海岸步道","渔村和沙滩",[3,2],2],
+["杨梅坑骑车","沿海骑一段",[2,3],2],
+["南澳悬崖栈道","看海，路不长",[2,3],2],
+["玻璃底船看珊瑚","南澳，开不开现查",[2,3],2],
+["恩上湿地","山里的草地和水",[2,3],2],
+["七娘山","登顶约 3 小时，累",[2,3],2],
+["东西涌徒步","约 8 公里，3-4 小时，累",[2,3],2],
+["早起看日出","海边民宿和沙滩都能看",[5,2],2],
+["西涌看星星","天气好才行，路远",[1,4],3],
+["沙滩上走走听浪","酒店门口",[1,4],3],
+["海边喝一杯","蓝鲸餐吧，沙滩旁",[1,4],3],
+["阳台上看电影","带个平板",[1,4],3],
+["阳台看海发呆","什么都不做",[3,0,2,5],4],
+["酒店沙滩看日落","出门就是",[1,4],4],
+["睡到自然醒","慢慢吃早餐",[5,2],4],
+["海边看书","各看各的",[3,0,2,5],4],
+["较场尾","民宿村，人会多",[3,2],5],
+["金沙湾沙滩","散步踩沙",[3,0,2,5],5]],
+c:[['大树咖啡','所城榕树下的玻璃房'],['汐岸 Shore Coffee','看日落']],f:[['南澳海鲜街','椒盐濑尿虾'],['海胆炒饭','南澳'],['酒店早餐','看海慢慢吃']]},
+{n:'广州',a:[["东山口老洋房","钻小巷，不走主街",[0,3],0],
+["独立书店","东山口、江南西一带，店现查",[0,3],0],
+["看个小展","美术馆或画廊，展期现查",[3,0,2,5],0],
+["老菜市场","看广州人买菜，边走边吃",[5,2],0],
+["太古仓","江边旧仓库",[0,3],0],
+["江南西小店","本地年轻人逛的街",[0,3],0],
+["文德路看字画","老街，慢慢看",[3,0,2,5],0],
+["粤剧艺术博物馆","园林很好看，晚上也开",[1,4],0],
+["沙面后巷和江边","老建筑和大树",[3,0,2,5],0],
+["画广彩","在瓷盘上画，博物馆有工坊，场次现查",[3,2],1],
+["学做点心","包虾饺，店现查",[3,2],1],
+["做陶艺","拉坯，店现查",[3,0,2,5],1],
+["攀岩馆","新手也能玩",[3,0,2,5],1],
+["醒狮或扎灯笼体验","场次现查",[3,2],1],
+["海珠湿地","城里的水和鸟",[5,2],2],
+["坐水上巴士","几块钱看珠江",[3,0,2,5],2],
+["珠江边骑车","傍晚最好",[0,3],2],
+["白云山走一段","坐缆车上去也行",[5,2],2],
+["华南植物园","温室，人不多",[2,3],2],
+["听现场演出","MAO 等场地，场次现查",[1,4],3],
+["老街里的小酒馆","喝一杯",[1,4],3],
+["高空酒吧","瑰丽 107 层",[1,4],3],
+["吃大排档","啫啫煲，烟火气",[1,4],3],
+["糖水铺续摊","晚上十点还开着",[1,4],3],
+["大湾区灯会","南沙，离市区远",[1,4],3],
+["早茶吃一上午","点一桌慢慢聊",[5,2],4],
+["酒店看江景发呆","看夜景，聊聊天",[3,0,2,5],4],
+["泡茶","找个茶馆坐着",[0,3],4],
+["按摩","走累了就去",[3,0,2,5],4],
+["永庆坊","西关老街",[3,2],5],
+["珠江夜游","坐船看广州塔",[1,4],5],
+["顺德吃一趟","清晖园、双皮奶，来回要时间",[5,2],5]],
+c:[['前街咖啡','东山口，手冲'],['適檔咖啡','庙前西街'],['大车碌','新河浦一带']],f:[['早茶','点都德或陶陶居'],['惠食佳','米其林一星粤菜'],['双皮奶','顺德民信'],['鱼生','顺德，生食']]}];
+const $=i=>document.getElementById(i);const G=["随便逛逛", "动手做点什么", "走走，吹吹风", "晚上", "什么都不赶", "经典的，不想去就删"];let st={t:0,p:[],m:{},x:[]};
+try{const o=JSON.parse(localStorage.getItem('ny27b'));if(o&&o.p&&o.x)st=o}catch(e){}
+const has=k=>st.p.includes(k),names=(k)=>C[st.t][k].filter((_,i)=>has(st.t+k+i)).map(x=>x[0]);
+function plan(){
+ const a=C[st.t].a.map((x,i)=>({k:st.t+'a'+i,n:x[0],s:x[2]})).filter(x=>has(x.k)),slot=Array(6).fill(null),rest=[];
+ a.filter(x=>x.k in st.m).forEach(x=>slot[st.m[x.k]]=x);
+ const free=a.filter(x=>!(x.k in st.m)).sort((x,y)=>x.s.length-y.s.length);
+ // 试着让已放好的活动挪一挪，尽量都排进去
+ const put=(x,seen)=>{for(const s of x.s){if(seen.has(s))continue;seen.add(s);const o=slot[s];if(!o||(!(o.k in st.m)&&put(o,seen))){slot[s]=x;return true}}return false};
+ free.forEach(x=>put(x,new Set())||rest.push(x));return{slot,rest}}
+function eats(){const c=names('c'),f=names('f'),e=[[],[],[]];c.forEach((x,i)=>e[i%2?0:1].push(x));f.forEach((x,i)=>e[[1,0,2,1][i%4]].push(x));return e}
+function draw(){
+ const c=C[st.t],{slot,rest}=plan(),e=eats(),any=st.p.some(k=>+k[0]===st.t);
+ $('tabs').innerHTML=C.map((x,i)=>`<button id="t${i}" data-t="${i}" aria-pressed="${i===st.t}">${x.n}</button>`).join('');
+ const card=(k,x,i)=>st.x.includes(st.t+k+i)?'':`<div class="it"><button id="b${k}${i}" data-k="${st.t+k+i}" aria-pressed="${has(st.t+k+i)}"><b>${x[0]}</b><span>${x[1]}</span></button><button class="del" data-x="${st.t+k+i}" aria-label="删掉${x[0]}">删掉</button></div>`;
+ const sec=(h,v)=>v?`<h3>${h}</h3><div class="g">${v}</div>`:'';
+ $('list').innerHTML=G.map((h,g)=>sec(h,c.a.map((x,i)=>x[3]===g?card('a',x,i):'').join(''))).join('')+[['c','喝咖啡'],['f','吃什么']].map(([k,h])=>sec(h,c[k].map((x,i)=>card(k,x,i)).join(''))).join('');
+ const gone=st.x.filter(k=>+k[0]===st.t).length;$('back').hidden=!gone;$('back').textContent=`找回删掉的 ${gone} 个`;
+ $('tip').textContent=any?c.n+'，顺序不固定，点"换时间"可以挪。':'先在上面点几个感兴趣的，不喜欢的直接删掉。';
+ $('days').innerHTML=D.map(([d,ss],i)=>`<div><h3>${d}</h3>${i===0?'<div class="r"><i>上午</i><em>出发</em></div>':''}${ss.map(s=>`<div class="r"><i>${S[s]}</i>${slot[s]?`<b>${slot[s].n}</b>${slot[s].s.length>1?`<button data-m="${slot[s].k}" data-s="${s}" aria-label="给${slot[s].n}换时间">换时间</button>`:''}`:'<em>留白，随便逛逛</em>'}</div>`).join('')}${i===2?'<div class="r"><i>下午</i><em>回程</em></div>':''}${e[i].length?`<div class="r"><i>吃喝</i><span>${e[i].join('、')}</span></div>`:''}</div>`).join('');
+ $('rest').textContent=rest.length?'放不下，先当备选：'+rest.map(x=>x.n).join('、'):'';$('rest').style.marginBottom=rest.length?'16px':0;
+ const other=C.map((x,t)=>t===st.t?'':['a','c','f'].flatMap(k=>x[k].filter((_,i)=>has(t+k+i)).map(y=>y[0])).join('、')).map((v,t)=>v&&C[t].n+'：'+v).filter(Boolean);
+ $('out').value=any?`想去${c.n}\n`+D.map(([d,ss],i)=>d+'：'+([...ss.map(s=>slot[s]&&S[s]+' '+slot[s].n).filter(Boolean)].join('，')||'留白')+(e[i].length?'；吃喝 '+e[i].join('、'):'')).join('\n')+(rest.length?'\n备选：'+rest.map(x=>x.n).join('、'):'')+(other.length?'\n别的城市也感兴趣的\n'+other.join('\n'):''):'';
+ try{localStorage.setItem('ny27b',JSON.stringify(st))}catch(e){}}
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.t)st.t=+d.t;
+ else if(d.k){if(has(d.k)){st.p=st.p.filter(x=>x!==d.k);delete st.m[d.k]}else st.p.push(d.k)}
+ else if(d.m){const s=C[+d.m[0]].a[+d.m.slice(2)][2],n=s[(s.indexOf(+d.s)+1)%s.length];for(const k in st.m)if(k[0]===d.m[0]&&st.m[k]===n)delete st.m[k];st.m[d.m]=n}
+ else if(d.x){st.x.push(d.x);st.p=st.p.filter(x=>x!==d.x);delete st.m[d.x]}
+ else if(b.id==='back')st.x=st.x.filter(k=>+k[0]!==st.t);
+ else if(b.id==='clear')st={t:st.t,p:[],m:{},x:st.x};
+ else if(b.id==='copy'){const o=$('out');if(!o.value){b.textContent='先挑几个再复制';setTimeout(()=>b.textContent='复制，用微信发给我',1800);return}
+  const done=ok=>{b.textContent=ok?'复制好了':'请长按下面的文字复制';setTimeout(()=>b.textContent='复制，用微信发给我',2200)};
+  const old=()=>{o.focus();o.select();try{done(document.execCommand('copy'))}catch(e){done(false)}};
+  navigator.clipboard?.writeText?navigator.clipboard.writeText(o.value).then(()=>done(true),old):old();return}
+ const id=b.id;draw();if(id)$(id)?.focus({preventScroll:true})});
+const h=window.claude?.hot;h?.snapshot?.(()=>st);h?.ready?h.ready(d=>{if(d?.p&&d.x)st=d;draw()}):draw();
+}</script></body></html>
